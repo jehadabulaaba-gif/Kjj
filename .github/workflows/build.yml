@@ -13,8 +13,10 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Build
         run: |
-          DIR=$(dirname "$(find . -name settings.gradle.kts -not -path './.git/*' | head -n1)")
-          cd "$DIR"
+          find . -iname '*.zip' -not -path './.git/*' | while read z; do unzip -oq "$z" -d "$(dirname "$z")"; done
+          F=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n1)
+          if [ -z "$F" ]; then echo "settings.gradle.kts غير موجود"; ls -R | head -60; exit 1; fi
+          cd "$(dirname "$F")"
           gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
